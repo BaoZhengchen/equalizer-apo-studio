@@ -1,0 +1,685 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="ApoStudio.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Equalizer APO Studio">
+
+    <Window.SystemBackdrop>
+        <MicaBackdrop />
+    </Window.SystemBackdrop>
+
+    <Grid x:Name="RootGrid" RequestedTheme="Dark" Background="Transparent">
+        <Grid.Resources>
+            <Style x:Key="CardStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="14" />
+                <Setter Property="Padding" Value="20" />
+            </Style>
+            <Style x:Key="PageTitleStyle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="30" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Style>
+            <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="18" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Style>
+            <Style x:Key="MutedTextStyle" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="FontSize" Value="13" />
+            </Style>
+            <Style x:Key="FieldLabelStyle" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Margin" Value="0,0,0,5" />
+                <Setter Property="HorizontalAlignment" Value="Left" />
+            </Style>
+            <Style x:Key="MonoTextStyle" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, Courier New" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+        </Grid.Resources>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="46" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Custom, draggable title bar area -->
+        <Grid x:Name="AppTitleBar" Grid.Row="0" Margin="18,0,150,0" VerticalAlignment="Stretch">
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <FontIcon Glyph="&#xE9E9;" FontSize="16" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" VerticalAlignment="Center" />
+                <TextBlock Text="Equalizer APO Studio" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </StackPanel>
+        </Grid>
+
+        <NavigationView
+            x:Name="NavView"
+            Grid.Row="1"
+            PaneDisplayMode="Left"
+            OpenPaneLength="226"
+            IsBackButtonVisible="Collapsed"
+            IsSettingsVisible="False"
+            AlwaysShowHeader="False"
+            IsPaneToggleButtonVisible="True"
+            SelectionChanged="NavView_SelectionChanged">
+            <NavigationView.PaneHeader>
+                <StackPanel Margin="16,16,12,10" Spacing="4">
+                    <TextBlock Text="控制中心" FontSize="20" FontWeight="SemiBold" />
+                    <TextBlock Text="Equalizer APO × ASH Toolset" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+            </NavigationView.PaneHeader>
+            <NavigationView.MenuItems>
+                <NavigationViewItem x:Name="NavHome" Content="概览" Tag="home">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE80F;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="NavAudio" Content="空间音频" Tag="audio">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE767;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="NavEq" Content="均衡器" Tag="eq">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE9E9;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="NavApo" Content="插件与配置" Tag="apo">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE90F;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="NavAll" Content="全部 ASH 设置" Tag="all">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE8FD;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="NavAbout" Content="关于与设计" Tag="about">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE946;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.MenuItems>
+            <NavigationView.PaneFooter>
+                <Border Margin="8,0,8,10" Padding="12" CornerRadius="10" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                    <StackPanel Spacing="3">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Ellipse x:Name="AshStatusDot" Width="8" Height="8" Fill="#FFE0A030" VerticalAlignment="Center" />
+                            <TextBlock x:Name="AshStatusText" Text="正在连接 ASH…" FontSize="12" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <TextBlock x:Name="AshVersionText" Text="ASH Toolset 4.2.3 中文版" FontSize="10" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                </Border>
+            </NavigationView.PaneFooter>
+
+            <NavigationView.Content>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <InfoBar x:Name="Notice" Grid.Row="0" Margin="28,12,28,0" IsOpen="False" IsClosable="True" />
+
+                    <Grid Grid.Row="1">
+                        <!-- ============================ HOME ============================ -->
+                        <ScrollViewer x:Name="PageHome" Visibility="Visible" VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="28,18,28,28" Spacing="20">
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="概览" Style="{StaticResource PageTitleStyle}" />
+                                    <TextBlock Style="{StaticResource MutedTextStyle}" FontSize="14" Text="系统级均衡、卷积与双耳空间音频的统一控制中心。" />
+                                </StackPanel>
+
+                                <Border Style="{StaticResource CardStyle}" Padding="22,18">
+                                    <Grid ColumnSpacing="28">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Spacing="10">
+                                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                                <FontIcon Glyph="&#xE7F6;" FontSize="18" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" VerticalAlignment="Center" />
+                                                <TextBlock Text="音频处理状态" Style="{StaticResource SectionTitleStyle}" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <Ellipse x:Name="HomeStateDot" Width="8" Height="8" Fill="#FF4CCF84" VerticalAlignment="Center" />
+                                                <TextBlock x:Name="HomeStateText" Text="正在读取状态…" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <TextBlock Style="{StaticResource MutedTextStyle}" FontSize="13" MaxWidth="620" HorizontalAlignment="Left"
+                                                       Text="Equalizer APO 负责系统级滤波与卷积，ASH Toolset 负责耳机校正与双耳房间模拟。所有设置都在此应用中完成。" />
+                                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                                                <Button Content="空间音频设置" Click="GoAudio_Click" />
+                                                <Button Content="打开均衡器" Click="GoEq_Click" />
+                                                <Button Content="刷新状态" Click="Refresh_Click" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <Border Grid.Column="1" Width="300" MinWidth="240" Padding="16" CornerRadius="10" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}">
+                                            <StackPanel Spacing="6">
+                                                <TextBlock Text="运行信息" FontSize="13" FontWeight="SemiBold" />
+                                                <TextBlock x:Name="HomeRunInfo" Style="{StaticResource MutedTextStyle}" FontSize="12" Text="—" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+
+                                <Grid ColumnSpacing="16" RowSpacing="16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource CardStyle}">
+                                        <StackPanel Spacing="8">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <FontIcon Glyph="&#xE7F6;" FontSize="16" VerticalAlignment="Center" />
+                                                <TextBlock Text="耳机校正" Style="{StaticResource SectionTitleStyle}" FontSize="16" />
+                                            </StackPanel>
+                                            <TextBlock x:Name="HomeHpStatus" Text="—" FontSize="22" FontWeight="SemiBold" />
+                                            <TextBlock x:Name="HomeHpDetail" Style="{StaticResource MutedTextStyle}" Text="等待读取状态…" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource CardStyle}">
+                                        <StackPanel Spacing="8">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <FontIcon Glyph="&#xE95B;" FontSize="16" VerticalAlignment="Center" />
+                                                <TextBlock Text="双耳房间模拟" Style="{StaticResource SectionTitleStyle}" FontSize="16" />
+                                            </StackPanel>
+                                            <TextBlock x:Name="HomeSpatialStatus" Text="—" FontSize="22" FontWeight="SemiBold" />
+                                            <TextBlock x:Name="HomeSpatialDetail" Style="{StaticResource MutedTextStyle}" Text="等待读取状态…" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource CardStyle}">
+                                        <StackPanel Spacing="8">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <FontIcon Glyph="&#xE9E9;" FontSize="16" VerticalAlignment="Center" />
+                                                <TextBlock Text="Equalizer APO 配置" Style="{StaticResource SectionTitleStyle}" FontSize="16" />
+                                            </StackPanel>
+                                            <TextBlock x:Name="HomeApoStatus" Text="—" FontSize="22" FontWeight="SemiBold" />
+                                            <TextBlock x:Name="HomeApoDetail" Style="{StaticResource MutedTextStyle}" Text="正在扫描配置…" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource CardStyle}">
+                                        <StackPanel Spacing="8">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <FontIcon Glyph="&#xE71B;" FontSize="16" VerticalAlignment="Center" />
+                                                <TextBlock Text="MCP 控制接口" Style="{StaticResource SectionTitleStyle}" FontSize="16" />
+                                            </StackPanel>
+                                            <TextBlock x:Name="HomeMcpStatus" Text="—" FontSize="22" FontWeight="SemiBold" />
+                                            <TextBlock x:Name="HomeMcpDetail" Style="{StaticResource MutedTextStyle}" Text="正在检查…" />
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+
+                                <Border Style="{StaticResource CardStyle}">
+                                    <StackPanel Spacing="12">
+                                        <TextBlock Text="快捷操作" Style="{StaticResource SectionTitleStyle}" />
+                                        <StackPanel Orientation="Horizontal" Spacing="10">
+                                            <Button Content="打开均衡器" Click="GoEq_Click" />
+                                            <Button Content="打开 ASH Toolset 完整界面" Click="OpenAsh_Click" />
+                                            <Button Content="打开 Equalizer APO 配置文件夹" Click="OpenConfigFolder_Click" />
+                                        </StackPanel>
+                                        <TextBlock Style="{StaticResource MutedTextStyle}" FontSize="12"
+                                                   Text="界面层基于 WinUI 3；音频仍由 Equalizer APO 1.4.2 处理，ASH Toolset 的 MCP 服务保持运行在 127.0.0.1:8765。" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <!-- ============================ AUDIO ============================ -->
+                        <ScrollViewer x:Name="PageAudio" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="28,18,28,28" Spacing="20">
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="空间音频" Style="{StaticResource PageTitleStyle}" />
+                                    <TextBlock Style="{StaticResource MutedTextStyle}" FontSize="14" Text="选择耳机校正与房间模拟。每次修改都会同步到 ASH Toolset；点击“应用”才会写入 Equalizer APO。" />
+                                </StackPanel>
+
+                                <Grid ColumnSpacing="16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Headphone correction -->
+                                    <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                                        <StackPanel Spacing="14">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Spacing="3">
+                                                    <TextBlock Text="耳机校正" Style="{StaticResource SectionTitleStyle}" />
+                                                    <TextBlock Style="{StaticResource MutedTextStyle}" Text="按耳机型号修正频率响应，附上参考曲线。" />
+                                                </StackPanel>
+                                                <ToggleSwitch x:Name="ToggleHpEnabled" Grid.Column="1" AutomationProperties.Name="启用耳机校正" OnContent="已启用" OffContent="已停用" Toggled="HpEnabled_Toggled" />
+                                            </Grid>
+
+                                            <StackPanel>
+                                                <TextBlock x:Name="LabelHpDatabase" Text="耳机数据库" Style="{StaticResource FieldLabelStyle}" />
+                                                <ComboBox x:Name="ComboDatabase" AutomationProperties.Name="耳机数据库" Tag="hpcf_active_database" SelectionChanged="Selector_Changed" HorizontalAlignment="Stretch" />
+                                            </StackPanel>
+                                            <StackPanel>
+                                                <TextBlock x:Name="LabelHpBrand" Text="品牌 / 类型" Style="{StaticResource FieldLabelStyle}" />
+                                                <ComboBox x:Name="ComboBrand" AutomationProperties.Name="耳机品牌" Tag="hpcf_brand" SelectionChanged="Selector_Changed" HorizontalAlignment="Stretch" />
+                                            </StackPanel>
+                                            <StackPanel>
+                                                <TextBlock x:Name="LabelHpHeadphone" Text="耳机型号" Style="{StaticResource FieldLabelStyle}" />
+                                                <ComboBox x:Name="ComboHeadphone" AutomationProperties.Name="耳机型号" Tag="hpcf_headphone" SelectionChanged="Selector_Changed" HorizontalAlignment="Stretch" />
+                                            </StackPanel>
+                                            <StackPanel>
+                                                <TextBlock x:Name="LabelHpSample" Text="测量样本 / 来源" Style="{StaticResource FieldLabelStyle}" />
+                                                <ComboBox x:Name="ComboSample" AutomationProperties.Name="测量样本" Tag="hpcf_sample" SelectionChanged="Selector_Changed" HorizontalAlignment="Stretch" />
+                                            </StackPanel>
+
+                                            <ToggleSwitch x:Name="ToggleHpAuto" AutomationProperties.Name="选择后自动应用" Header="选择后自动应用" OnContent="开" OffContent="关" Toggled="HpAuto_Toggled" />
+
+                                            <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,4,0,0">
+                                                <Button x:Name="BtnApplyHp" Content="应用耳机校正" Style="{StaticResource AccentButtonStyle}" Click="ApplyHp_Click" />
+                                                <ProgressRing x:Name="RingHp" Width="22" Height="22" IsActive="False" />
+                                            </StackPanel>
+                                            <TextBlock x:Name="TxtHpApplied" Style="{StaticResource MutedTextStyle}" Text="尚未应用" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Binaural simulation -->
+                                    <Border Grid.Column="1" Style="{StaticResource CardStyle}">
+                                        <StackPanel Spacing="14">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Spacing="3">
+                                                    <TextBlock Text="双耳房间模拟" Style="{StaticResource SectionTitleStyle}" />
+                                                    <TextBlock Style="{StaticResource MutedTextStyle}" Text="真实空间测量 + 头部相关响应，把多声道声场放进耳机。" />
+                                                </StackPanel>
+                                                <ToggleSwitch x:Name="ToggleBinaural" Grid.Column="1" AutomationProperties.Name="启用双耳房间模拟" OnContent="已启用" OffContent="已停用" Toggled="Binaural_Toggled" />
+                                            </Grid>
+
+                                            <StackPanel>
+                                                <TextBlock x:Name="LabelAcoustic" Text="声学空间" Style="{StaticResource FieldLabelStyle}" />
+                                                <ComboBox x:Name="ComboAcoustic" AutomationProperties.Name="声学空间" Tag="acoustic_space" SelectionChanged="Selector_Changed" HorizontalAlignment="Stretch" />
+                                            </StackPanel>
+
+                                            <Grid ColumnSpacing="12">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Grid.Column="0">
+                                                    <TextBlock x:Name="LabelChannels" Text="输入声道布局" Style="{StaticResource FieldLabelStyle}" />
+                                                    <ComboBox x:Name="ComboChannels" AutomationProperties.Name="输入声道布局" Tag="e_apo_audio_channels" SelectionChanged="Selector_Changed" HorizontalAlignment="Stretch" />
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock x:Name="LabelSpatialRes" Text="空间分辨率" Style="{StaticResource FieldLabelStyle}" />
+                                                    <ComboBox x:Name="ComboSpatialRes" AutomationProperties.Name="空间分辨率" Tag="e_apo_brir_spat_res" SelectionChanged="Selector_Changed" HorizontalAlignment="Stretch" />
+                                                </StackPanel>
+                                            </Grid>
+
+                                            <StackPanel>
+                                                <TextBlock x:Name="LabelDirectGain" Text="直达声增益 (dB)" Style="{StaticResource FieldLabelStyle}" />
+                                                <Grid ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="72" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Slider x:Name="SliderGain" AutomationProperties.Name="直达声增益" Grid.Column="0" Minimum="-10" Maximum="10" StepFrequency="0.5" ValueChanged="Gain_ValueChanged" />
+                                                    <TextBlock x:Name="TxtGainValue" Grid.Column="1" Text="3.0 dB" VerticalAlignment="Center" HorizontalAlignment="Right" FontWeight="SemiBold" />
+                                                </Grid>
+                                            </StackPanel>
+
+                                            <StackPanel>
+                                                <TextBlock x:Name="LabelAutoGain" Text="自动增益 / 防削波" Style="{StaticResource FieldLabelStyle}" />
+                                                <ComboBox x:Name="ComboAutoGain" AutomationProperties.Name="自动增益与防削波" Tag="e_apo_prevent_clip" SelectionChanged="Selector_Changed" HorizontalAlignment="Stretch" />
+                                            </StackPanel>
+
+                                            <Expander Header="高级参数" HorizontalAlignment="Stretch" IsExpanded="False">
+                                                <StackPanel Spacing="10" Margin="0,8,0,0">
+                                                    <StackPanel>
+                                                        <TextBlock x:Name="LabelHrtfType" Text="HRTF 类型" Style="{StaticResource FieldLabelStyle}" />
+                                                        <ComboBox x:Name="ComboHrtfType" AutomationProperties.Name="HRTF 类型" Tag="brir_hrtf_type" SelectionChanged="Selector_Changed" HorizontalAlignment="Stretch" />
+                                                    </StackPanel>
+                                                    <StackPanel>
+                                                        <TextBlock x:Name="LabelHrtfDataset" Text="HRTF 数据集" Style="{StaticResource FieldLabelStyle}" />
+                                                        <ComboBox x:Name="ComboHrtfDataset" AutomationProperties.Name="HRTF 数据集" Tag="brir_hrtf_dataset" SelectionChanged="Selector_Changed" HorizontalAlignment="Stretch" />
+                                                    </StackPanel>
+                                                    <StackPanel>
+                                                        <TextBlock x:Name="LabelHrtfListener" Text="HRTF / 听者" Style="{StaticResource FieldLabelStyle}" />
+                                                        <ComboBox x:Name="ComboHrtf" AutomationProperties.Name="HRTF 或听者" Tag="brir_hrtf" SelectionChanged="Selector_Changed" HorizontalAlignment="Stretch" />
+                                                    </StackPanel>
+                                                    <StackPanel>
+                                                        <TextBlock x:Name="LabelRoomTarget" Text="房间目标" Style="{StaticResource FieldLabelStyle}" />
+                                                        <ComboBox x:Name="ComboRoomTarget" AutomationProperties.Name="房间目标" Tag="room_target" SelectionChanged="Selector_Changed" HorizontalAlignment="Stretch" />
+                                                    </StackPanel>
+                                                    <StackPanel>
+                                                        <TextBlock x:Name="LabelHpComp" Text="耳机单元与耳廓补偿" Style="{StaticResource FieldLabelStyle}" />
+                                                        <ComboBox x:Name="ComboHpComp" AutomationProperties.Name="耳机单元与耳廓补偿" Tag="brir_hp_comp" SelectionChanged="Selector_Changed" HorizontalAlignment="Stretch" />
+                                                    </StackPanel>
+                                                    <StackPanel>
+                                                        <TextBlock x:Name="LabelElf" Text="等响度补偿" Style="{StaticResource FieldLabelStyle}" />
+                                                        <ComboBox x:Name="ComboElf" AutomationProperties.Name="等响度补偿" Tag="brir_elf" SelectionChanged="Selector_Changed" HorizontalAlignment="Stretch" />
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </Expander>
+
+                                            <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,4,0,0">
+                                                <Button x:Name="BtnApplyBinaural" Content="应用双耳模拟" Style="{StaticResource AccentButtonStyle}" Click="ApplyBinaural_Click" />
+                                                <ProgressRing x:Name="RingBinaural" Width="22" Height="22" IsActive="False" />
+                                            </StackPanel>
+                                            <TextBlock x:Name="TxtBinauralApplied" Style="{StaticResource MutedTextStyle}" Text="尚未应用" />
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <!-- ============================ EQ EDITOR ============================ -->
+                        <ScrollViewer x:Name="PageEq" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="28,18,28,28" Spacing="16">
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="均衡器" Style="{StaticResource PageTitleStyle}" />
+                                    <TextBlock Style="{StaticResource MutedTextStyle}" FontSize="14"
+                                               Text="直接拖动频率响应曲线上的圆点调整音色。这里编辑的是真正的 Equalizer APO 参数均衡器；点击“应用并启用”后才会写入配置并生效。" />
+                                </StackPanel>
+
+                                <Border Style="{StaticResource CardStyle}">
+                                    <StackPanel Spacing="12">
+                                        <Grid ColumnSpacing="10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Equalizer APO 预设" VerticalAlignment="Center" />
+                                            <ComboBox x:Name="EqPresetCombo" Grid.Column="1" HorizontalAlignment="Stretch"
+                                                      PlaceholderText="选择 config\Filters 中的参数 EQ 预设"
+                                                      AutomationProperties.Name="均衡器预设" SelectionChanged="EqPresetCombo_SelectionChanged" />
+                                            <Button Grid.Column="2" Content="载入预设" Click="EqLoadPreset_Click" />
+                                            <Button Grid.Column="3" Content="新建空白" Click="EqNew_Click" />
+                                            <Button Grid.Column="4" Content="刷新预设" Click="EqRefreshPresets_Click" />
+                                        </Grid>
+                                        <Grid ColumnSpacing="12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="前级增益 (Preamp)" VerticalAlignment="Center" />
+                                            <Slider x:Name="EqPreampSlider" Grid.Column="1" Minimum="-24" Maximum="24" StepFrequency="0.1"
+                                                    ValueChanged="EqPreampSlider_ValueChanged" AutomationProperties.Name="前级增益" />
+                                            <TextBlock x:Name="EqPreampText" Grid.Column="2" Text="0.0 dB" Width="72" TextAlignment="Right"
+                                                       VerticalAlignment="Center" FontWeight="SemiBold" />
+                                        </Grid>
+                                        <TextBlock x:Name="EqPresetInfo" Style="{StaticResource MutedTextStyle}"
+                                                   Text="载入一个现有的参数均衡预设，或直接在曲线上点击来添加频段。" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Style="{StaticResource CardStyle}">
+                                    <StackPanel Spacing="10">
+                                        <Grid ColumnSpacing="12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="频率响应" Style="{StaticResource SectionTitleStyle}" />
+                                            <TextBlock Grid.Column="1" Style="{StaticResource MutedTextStyle}" FontSize="12"
+                                                       Text="拖动圆点：水平改频率，垂直改增益；点击曲线空白处：添加峰值频段" />
+                                        </Grid>
+                                        <Border Background="#FF141922" CornerRadius="10" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                                            <Canvas x:Name="EqCanvas" Height="360" Background="Transparent"
+                                                    SizeChanged="EqCanvas_SizeChanged"
+                                                    PointerPressed="EqCanvas_PointerPressed"
+                                                    PointerMoved="EqCanvas_PointerMoved"
+                                                    PointerReleased="EqCanvas_PointerReleased"
+                                                    PointerCanceled="EqCanvas_PointerCanceled"
+                                                    PointerCaptureLost="EqCanvas_PointerCaptureLost" />
+                                        </Border>
+                                        <TextBlock Style="{StaticResource MutedTextStyle}" FontSize="12"
+                                                           Text="曲线按 48 kHz 的双二阶模型计算（PK / LS / HS / LP / HP / LPQ / HPQ / NO / BP / AP），叠加前级增益。它用于编辑与预览，实际声音由 Equalizer APO 处理。" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Style="{StaticResource CardStyle}">
+                                    <StackPanel Spacing="10">
+                                        <Grid ColumnSpacing="12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="频段" Style="{StaticResource SectionTitleStyle}" />
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                                                <Button Content="添加频段" Click="EqAddBand_Click" />
+                                                <Button Content="清空频段" Click="EqClearBands_Click" />
+                                            </StackPanel>
+                                        </Grid>
+                                        <Grid ColumnSpacing="8" Padding="12,0,12,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="44" />
+                                                <ColumnDefinition Width="132" />
+                                                <ColumnDefinition Width="118" />
+                                                <ColumnDefinition Width="118" />
+                                                <ColumnDefinition Width="112" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="启用" Style="{StaticResource FieldLabelStyle}" Margin="0" />
+                                            <TextBlock Grid.Column="1" Text="类型" Style="{StaticResource FieldLabelStyle}" Margin="0" />
+                                            <TextBlock Grid.Column="2" Text="频率 (Hz)" Style="{StaticResource FieldLabelStyle}" Margin="0" />
+                                            <TextBlock Grid.Column="3" Text="增益 (dB)" Style="{StaticResource FieldLabelStyle}" Margin="0" />
+                                            <TextBlock Grid.Column="4" Text="Q 值" Style="{StaticResource FieldLabelStyle}" Margin="0" />
+                                            <TextBlock Grid.Column="5" Text="操作" Style="{StaticResource FieldLabelStyle}" Margin="0" />
+                                        </Grid>
+                                        <StackPanel x:Name="EqBandPanel" Spacing="6" />
+                                        <TextBlock x:Name="EqBandEmptyHint" Style="{StaticResource MutedTextStyle}"
+                                                   Text="还没有频段。点击上方“添加频段”或在曲线上点击鼠标左键。" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Style="{StaticResource CardStyle}">
+                                    <StackPanel Spacing="10">
+                                        <TextBlock Text="写入 Equalizer APO" Style="{StaticResource SectionTitleStyle}" />
+                                        <TextBlock x:Name="EqApplyStatus" Style="{StaticResource MutedTextStyle}" Text="尚未载入配置。" />
+                                        <TextBlock x:Name="EqConfigHint" Style="{StaticResource MutedTextStyle}" FontSize="12" Text="—" />
+                                        <StackPanel Orientation="Horizontal" Spacing="10">
+                                            <Button x:Name="EqApplyButton" Content="应用并启用" Style="{StaticResource AccentButtonStyle}" Click="EqApply_Click" />
+                                            <Button Content="停用本页 EQ" Click="EqDisable_Click" />
+                                            <Button Content="打开生成的 eq 文件" Click="EqOpenFile_Click" />
+                                            <Button Content="打开 Equalizer APO 配置文件夹" Click="OpenConfigFolder_Click" />
+                                        </StackPanel>
+                                        <TextBlock Style="{StaticResource MutedTextStyle}" FontSize="12"
+                                                   Text="写入前会自动备份 config.txt。如果 ASH Toolset 之后重写了 config.txt，本页 Include 被移除，再点一次“应用并启用”即可恢复。" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <!-- ============================ PLUGINS / CONFIG ============================ -->
+                        <ScrollViewer x:Name="PageApo" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="28,18,28,28" Spacing="20">
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="插件与配置" Style="{StaticResource PageTitleStyle}" />
+                                    <TextBlock Style="{StaticResource MutedTextStyle}" FontSize="14" Text="查看 Equalizer APO 的实时配置、现有 VST 插件与预设文件。均衡器编辑已移到“均衡器”页；本页保持只读，避免误改正在工作的音频链。" />
+                                </StackPanel>
+
+                                <Border Style="{StaticResource CardStyle}">
+                                    <StackPanel Spacing="10">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Text="当前配置 config.txt" Style="{StaticResource SectionTitleStyle}" />
+                                                <TextBlock x:Name="TxtConfigPath" Style="{StaticResource MutedTextStyle}" FontSize="12" Text="—" />
+                                                <TextBlock x:Name="TxtConfigMeta" Style="{StaticResource MutedTextStyle}" FontSize="12" Text="—" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+                                                <Button Content="重新读取" Click="ReloadApo_Click" />
+                                                <Button Content="用记事本编辑" Click="OpenConfig_Click" />
+                                                <Button Content="打开配置文件夹" Click="OpenConfigFolder_Click" />
+                                            </StackPanel>
+                                        </Grid>
+                                        <StackPanel Orientation="Horizontal" Spacing="18">
+                                            <TextBlock x:Name="TxtActiveCount" FontWeight="SemiBold" Text="启用 0 行" />
+                                            <TextBlock x:Name="TxtDisabledCount" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="已注释 0 行" />
+                                        </StackPanel>
+                                        <Border Background="{ThemeResource LayerFillColorDefaultBrush}" CornerRadius="10" Padding="14">
+                                            <StackPanel x:Name="ConfigLinesPanel" Spacing="4" />
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+
+                                <Grid ColumnSpacing="16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                                        <StackPanel Spacing="10">
+                                            <TextBlock Text="VST 插件" Style="{StaticResource SectionTitleStyle}" />
+                                            <TextBlock x:Name="TxtVstSummary" Style="{StaticResource MutedTextStyle}" Text="正在扫描…" />
+                                            <StackPanel x:Name="VstListPanel" Spacing="8" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Grid.Column="1" Style="{StaticResource CardStyle}">
+                                        <StackPanel Spacing="10">
+                                            <TextBlock Text="滤波器 / 预设文件" Style="{StaticResource SectionTitleStyle}" />
+                                            <TextBlock x:Name="TxtFiltersSummary" Style="{StaticResource MutedTextStyle}" Text="正在扫描…" />
+                                            <ScrollViewer Height="230" VerticalScrollBarVisibility="Auto">
+                                                <StackPanel x:Name="FiltersListPanel" Spacing="4" />
+                                            </ScrollViewer>
+                                            <Button Content="打开 Filters 文件夹" Click="OpenFiltersFolder_Click" />
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+
+                                <Border Style="{StaticResource CardStyle}">
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Text="ASH Toolset 当前应用状态" Style="{StaticResource SectionTitleStyle}" />
+                                        <TextBlock x:Name="TxtApoAshState" Style="{StaticResource MutedTextStyle}" Text="正在读取…" />
+                                        <StackPanel Orientation="Horizontal" Spacing="10">
+                                            <Button Content="打开原始 Equalizer APO 配置编辑器" Click="OpenApoEditor_Click" />
+                                            <Button Content="打开 ASH Toolset 完整界面" Click="OpenAsh_Click" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <!-- ============================ ALL ASH CONTROLS ============================ -->
+                        <ScrollViewer x:Name="PageAllAsh" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="28,18,28,28" Spacing="14">
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="全部 ASH 设置" Style="{StaticResource PageTitleStyle}" />
+                                    <TextBlock Style="{StaticResource MutedTextStyle}" FontSize="14" Text="按功能整理的 ASH 引擎设置与操作。修改即时生效；将鼠标停在名称、输入框或下拉框上可查看术语说明。" />
+                                </StackPanel>
+                                <Border Style="{StaticResource CardStyle}" Padding="16">
+                                    <StackPanel Spacing="10">
+                                        <Grid ColumnSpacing="10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox x:Name="AllSearchBox" Grid.Column="0" PlaceholderText="搜索名称、tag 或说明…" TextChanged="AllSearchBox_TextChanged"
+                                                     AutomationProperties.Name="搜索 ASH 设置" />
+                                            <ComboBox x:Name="AllKindFilter" Grid.Column="1" Width="150" SelectedIndex="0"
+                                                      SelectionChanged="AllKindFilter_SelectionChanged" AutomationProperties.Name="按控件类型筛选">
+                                                <ComboBoxItem Content="全部类型" Tag="all" />
+                                                <ComboBoxItem Content="开关" Tag="checkbox" />
+                                                <ComboBoxItem Content="选项" Tag="choice" />
+                                                <ComboBoxItem Content="数值与文本" Tag="value" />
+                                                <ComboBoxItem Content="操作按钮" Tag="button" />
+                                            </ComboBox>
+                                            <ProgressRing x:Name="AllRing" Grid.Column="2" Width="22" Height="22" IsActive="False" />
+                                            <Button Grid.Column="3" Content="刷新" Click="ReloadAllControls_Click" AutomationProperties.Name="刷新全部 ASH 控件" />
+                                        </Grid>
+                                        <TextBlock x:Name="TxtAllCount" Style="{StaticResource MutedTextStyle}" FontSize="12" Text="尚未加载。" />
+                                        <TextBlock Style="{StaticResource MutedTextStyle}" FontSize="12"
+                                                   Text="主页面已有的设置不会在这里重复出现；仅图标、无文字的重复触发按钮也已隐藏。带“导出”“生成”“删除”等字样的操作会再次确认；导出和导入处理可能耗时较长。" />
+                                    </StackPanel>
+                                </Border>
+                                <StackPanel x:Name="AllAshPanel" Spacing="8" />
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <!-- ============================ ABOUT ============================ -->
+                        <ScrollViewer x:Name="PageAbout" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="28,18,28,28" Spacing="20">
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="关于与设计" Style="{StaticResource PageTitleStyle}" />
+                                    <TextBlock Style="{StaticResource MutedTextStyle}" FontSize="14" Text="Equalizer APO Studio · WinUI 3 控制中心" />
+                                </StackPanel>
+
+                                <Border Style="{StaticResource CardStyle}">
+                                    <StackPanel Spacing="12">
+                                        <TextBlock Text="定位" Style="{StaticResource SectionTitleStyle}" />
+                                        <TextBlock Style="{StaticResource MutedTextStyle}" FontSize="14" TextWrapping="Wrap"
+                                                   Text="Equalizer APO Studio 是 Equalizer APO 1.4.2 与 ASH Toolset 4.2.3 的统一 WinUI 3 控制中心：编辑参数均衡器，调节 ASH 的耳机校正与双耳空间模拟，并通过“全部 ASH 设置”访问引擎的全部可操作控件。实际声音处理仍由 Equalizer APO 与 ASH 完成。" />
+                                        <StackPanel Orientation="Horizontal" Spacing="10">
+                                            <Border Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" CornerRadius="8" Padding="10,6">
+                                                <TextBlock Text="WinUI 3 · Windows App SDK 1.8" FontSize="12" />
+                                            </Border>
+                                            <Border Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" CornerRadius="8" Padding="10,6">
+                                                <TextBlock Text=".NET 10" FontSize="12" />
+                                            </Border>
+                                            <Border Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" CornerRadius="8" Padding="10,6">
+                                                <TextBlock Text="ASH Toolset 4.2.3 中文版" FontSize="12" />
+                                            </Border>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <Grid ColumnSpacing="16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                                        <StackPanel Spacing="10">
+                                            <TextBlock Text="连接与接口" Style="{StaticResource SectionTitleStyle}" />
+                                            <TextBlock x:Name="TxtEndpoints" Style="{StaticResource MutedTextStyle}" Text="正在读取连接信息…" />
+                                            <TextBlock Text="MCP 工具（DSH 中自动暴露为 mcp__ash_toolset__*）" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBlock Style="{StaticResource MutedTextStyle}" FontFamily="Cascadia Mono, Consolas" FontSize="11"
+                                                       Text="ash_get_state · ash_list_controls · ash_get_control_options&#x0a;ash_set_control · ash_click_button · ash_apply_headphone_correction&#x0a;ash_apply_binaural_simulation · ash_save_settings · ash_get_log_tail" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Grid.Column="1" Style="{StaticResource CardStyle}">
+                                        <StackPanel Spacing="10">
+                                        <TextBlock Text="设计基础" Style="{StaticResource SectionTitleStyle}" />
+                                        <TextBlock Style="{StaticResource MutedTextStyle}"
+                                                   Text="界面使用 WinUI 3 原生控件、Segoe Fluent Icons 矢量图标与 Mica 背景；以留白、字阶和分组表达信息层级，不使用装饰性渐变。" />
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <HyperlinkButton Content="Fluent 2 设计系统" NavigateUri="https://fluent2.microsoft.design/" />
+                                                <HyperlinkButton Content="WinUI 3 设计文档" NavigateUri="https://learn.microsoft.com/windows/apps/design/" />
+                                                <HyperlinkButton Content="Wintoys" NavigateUri="https://apps.microsoft.com/detail/9p8ltpgcbzxd" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+
+                                <Border Style="{StaticResource CardStyle}">
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Text="已知边界" Style="{StaticResource SectionTitleStyle}" />
+                                        <TextBlock Style="{StaticResource MutedTextStyle}" FontSize="13" TextWrapping="Wrap"
+                                                   Text="• 均衡器页编辑参数 EQ，只写入 config\APO-Studio\eq.txt 及其 Include；应用前自动备份 config.txt，可一键停用。GraphicEQ、VST 参数编辑、设备选择器与安装器尚未集成。&#x0a;• “插件与配置”页保持只读；“全部 ASH 设置”覆盖 185 个可操作控件，已在主页面出现的设置与纯图标重复按钮不重复显示。&#x0a;• 音频处理仍由原版 Equalizer APO 1.4.2 + ASH Toolset 引擎完成，没有重写 DSP 核心。" />
+                                        <TextBlock x:Name="TxtBuildInfo" Style="{StaticResource MutedTextStyle}" FontSize="11" Text="—" />
+                                    </StackPanel>
+                                </Border>
+
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <Button Content="打开 ASH Toolset 完整界面" Click="OpenAsh_Click" />
+                                    <Button Content="打开 Equalizer APO 配置文件夹" Click="OpenConfigFolder_Click" />
+                                </StackPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+                </Grid>
+            </NavigationView.Content>
+        </NavigationView>
+    </Grid>
+</Window>

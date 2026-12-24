@@ -1,0 +1,16 @@
+# Normalize source text to LF in the repository (works on Windows too).
+* text=auto eol=lf
+
+# Binary assets
+*.png binary
+*.ico binary
+*.otf binary
+*.ttf binary
+*.db binary
+*.npy binary
+*.npz binary
+*.wav binary
+
+# Windows scripts may keep CRLF on checkout
+*.ps1 text eol=crlf
+*.bat text eol=crlf
