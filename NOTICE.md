@@ -26,11 +26,12 @@ Equalizer APO Studio — Copyright (c) 2026 Bao Zhengchen and contributors.
 
 对应完整源码就是本仓库的 `ash-toolset-zh/` 目录；新的中文翻译、接口与打包代码也全部在该目录中提供。
 
-## 2. 外部依赖：Equalizer APO 1.4.2（GPL-2.0，未包含）
+## 2. 第三方组件：Equalizer APO 1.4.2（GPL-2.0）
 
 - Equalizer APO 由独立作者维护，主页：https://sourceforge.net/projects/equalizerapo/ ；源码镜像：https://github.com/mirror/equalizerapo 。
 - Equalizer APO 1.4.2 采用 **GNU GPL v2.0**。
-- 本仓库没有复制、修改或重新分发 Equalizer APO 的源码或二进制。APO Studio 只读取/写入其文本配置，并调用系统里已经安装的 EAPO。详见 [`LICENSING.md`](LICENSING.md)。
+- 本仓库的源码树没有复制或修改 Equalizer APO 的源代码；APO Studio 前端只读取/写入其文本配置，并调用系统里安装的 EAPO。
+- GitHub Releases 提供的一键安装包会包含 **官方、未修改的** `EqualizerAPO-x64-1.4.2.exe` 与官方 `EqualizerAPO-src-1.4.2.zip`。安装包仅在系统未检测到 Equalizer APO 时调用该官方安装程序。对应 GPL-2.0 文本、来源与校验值见 `installer/vendor/equalizer-apo/`，并复制到安装目录的 `licenses/equalizer-apo/`。详见 [`LICENSING.md`](LICENSING.md)。
 - “Equalizer APO” 名称与配置格式仅用于说明兼容性。
 
 ## 3. 界面截图与图标

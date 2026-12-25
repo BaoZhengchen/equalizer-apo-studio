@@ -25,3 +25,7 @@ Desktop.ini
 # Editors
 .vscode/
 .idea/
+
+# Installer build intermediates / output (the release setup is attached separately)
+installer/payload/
+installer/output/

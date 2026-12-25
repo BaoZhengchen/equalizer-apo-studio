@@ -1,0 +1,38 @@
+Equalizer APO Studio 0.2.0 — 安装许可摘要 / Installer license summary
+
+点击“下一步 / Next”即表示你已阅读并同意以下开源许可证条款。各项完整文本随安装复制到 licenses 文件夹。
+
+1) Equalizer APO Studio（本项目原创前端、打包脚本与文档）
+   License: GNU Affero General Public License v3.0-only (AGPL-3.0-only)
+   完整文本：licenses\LICENSE
+   本仓库包含基于 ASH Toolset 4.2.3 的修改版。整体仓库按 AGPL-3.0-only 发布。
+   为什么不是 MIT、源码如何获取：licenses\LICENSING.md、licenses\NOTICE.md。
+
+2) ASH Toolset 4.2.3 — 修改版（简体中文本地化、HiDPI、MCP / 本地 API）
+   Original author: Shanon Pearce — https://github.com/ShanonPearce/ASH-Toolset
+   License: GNU Affero General Public License v3.0-only
+   修改日期：2026-12-25；修改者：Bao Zhengchen。
+   修改内容与完整对应源码：本项目的 GitHub 仓库及安装目录中的 licenses\NOTICE.md 所列地址。
+   本软件不保证任何明示或暗示担保；详见 AGPL-3.0 第 15–17 条。
+
+3) Equalizer APO 1.4.2（官方、未修改）
+   License: GNU General Public License v2.0
+   安装程序：本安装器仅在系统缺少 Equalizer APO 时调用官方 EqualizerAPO-x64-1.4.2.exe。
+   对应源码：licenses\equalizer-apo\EqualizerAPO-src-1.4.2.zip（官方源码包）
+   GPL-2.0 全文：licenses\equalizer-apo\License.txt
+   如果系统中已安装 Equalizer APO，则不会运行它的安装程序。
+
+4) 字体
+   Noto Sans SC — SIL Open Font License 1.1（原文：ash-toolset-zh/src/data/external/font/OFL-NotoSansSC.txt）。
+   Roboto — Apache License 2.0（上游 ASH Toolset 附带）。
+
+5) 自包含的 Microsoft 运行库
+   .NET Runtime 10.0.8（MIT）、Windows App SDK 1.8（Microsoft license terms）、
+   WebView2 组件（Microsoft terms）。许可证/第三方声明：
+   licenses\third-party\dotnet-runtime、windows-app-sdk、webview2。
+
+6) 其他
+   “Equalizer APO”“ASH Toolset”“Windows”“Microsoft”等名称仅用于说明兼容性与来源；本项目与原作者/微软无从属或背书关系。
+   本软件按“现状”提供，不附带任何明示或暗示担保。
+   详细归属、第三方组件列表与再分发义务见安装后的 licenses\NOTICE.md、THIRD_PARTY_NOTICES.md、LICENSING.md。
+   项目主页：https://github.com/BaoZhengchen/equalizer-apo-studio

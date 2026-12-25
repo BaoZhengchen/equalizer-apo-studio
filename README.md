@@ -18,12 +18,29 @@
 
 Equalizer APO Studio 是一个独立的开源桌面应用，不重写音频 DSP。实际的声音处理仍由两个成熟组件完成：
 
-- **Equalizer APO 1.4.2** — Windows 系统级 APO 音频处理引擎（**GPL-2.0，外部依赖，未随本仓库分发**）。
+- **Equalizer APO 1.4.2** — Windows 系统级 APO 音频处理引擎（**GPL-2.0**；一键安装包携带其官方安装程序，源码树不包含）。
 - **ASH Toolset 4.2.3** — 耳机校正、双耳房间模拟、空间音频处理引擎；本仓库包含它的简体中文修改版源码（**AGPL-3.0**）。
 
 Equalizer APO Studio 负责界面、状态展示、配置读写和流程编排：编辑参数均衡器、直接拖动频响曲线、调用 ASH 的全部设置、以备份方式写回 `config.txt`，并提供一个供 Agent 使用的本地 MCP 入口。
 
 > 本项目与 Equalizer APO、ASH Toolset 的原作者无从属关系，也未获得其背书。名称仅用于说明兼容性与来源。
+
+---
+
+## 下载与一键安装（推荐）
+
+到 [GitHub Releases](https://github.com/BaoZhengchen/equalizer-apo-studio/releases) 下载单个
+`EqualizerAPOStudio-Setup-0.2.0.exe`，双击并按向导完成安装（Windows 会请求管理员权限）。
+
+一个 Setup.exe 会部署全部组件：
+
+- **Equalizer APO Studio**：自包含的 WinUI 3 前端（内含 .NET 10 与 Windows App SDK 运行库，目标机器不需要另装 .NET SDK）。
+- **ASH Toolset 简体中文引擎**：放在 `C:\Program Files\APO Studio\engine\ash_toolset_zh\`，由前端自动隐藏启动和关闭。
+- **官方 Equalizer APO 1.4.2 安装程序**：如果系统里还没有 Equalizer APO，会调用随包携带的官方安装程序（静默）；随后按 EAPO 自己的 Device Selector 选择要启用 APO 的播放设备。已安装 EAPO 的电脑不会重装。
+- **许可证、归属声明与 EAPO 对应源码包**：安装到 `licenses\`；`.NET`、Windows App SDK、WebView2 与 Noto 字体的许可证文本也在那里。
+- **桌面捷径**（“Equalizer APO Studio”，默认勾选）、开始菜单入口、卸载信息（设置 → 应用）。
+
+安装器没有商业代码签名证书，Windows SmartScreen 可能显示“未知发布者”；请从本项目 Releases 下载，并在 Release 说明中核对 SHA-256。若首次安装 EAPO 后系统要求重启音频服务，按 EAPO 的提示完成即可。
 
 ---
 
@@ -114,6 +131,10 @@ ash-toolset-zh/            ASH Toolset 4.2.3 的简体中文修改版（AGPL-3.0
   src/data/                 程序所需数据资源（含 Noto Sans SC 字体与 OFL 文本）
   src/docs/                 上游用户指南
   launcher.py, ash_toolset_zh.spec, packaging/   PyInstaller 构建文件
+installer/                 一键安装器（Inno Setup）
+  EqualizerAPOStudio.iss     单文件 Setup.exe 的脚本
+  build-installer.ps1        构建脚本（发布前端、拷贝引擎、编译 Setup）
+  vendor/equalizer-apo/      官方 EAPO 1.4.2 安装程序 + 官方源码包（GPL-2.0）
 docs/screenshots/          应用截图
 LICENSE                    GNU AGPL v3.0 全文
 LICENSING.md               许可证说明（为什么整个仓库是 AGPL）
@@ -129,8 +150,8 @@ THIRD_PARTY_NOTICES.md     第三方组件与许可证清单
 
 - Windows 11 x64；已在 150% DPI（3840×2160）环境测试。
 - [.NET SDK 10](https://dotnet.microsoft.com/download)。
-- **Windows App Runtime 1.8**（随 Windows App SDK 1.8 的运行库；构建时由 NuGet 还原 `Microsoft.WindowsAppSDK 1.8.260317003`）。
-- 已安装 **Equalizer APO 1.4.2**（默认目录 `C:\Program Files\EqualizerAPO`）。它不在本仓库内，需从 [Equalizer APO 项目](https://sourceforge.net/projects/equalizerapo/) 获取。
+- **Windows App Runtime 1.8**（开发时运行 `dotnet build` 输出所需；构建时由 NuGet 还原 `Microsoft.WindowsAppSDK 1.8.260317003`）。**使用 Release 安装包或做自包含 publish 时，用户机器不需要预装。**
+- 已安装 **Equalizer APO 1.4.2**（默认目录 `C:\Program Files\EqualizerAPO`）。它不在源码树内；一键安装包会自动处理首次安装，或从 [Equalizer APO 项目](https://sourceforge.net/projects/equalizerapo/) 获取。
 - 仅重新构建 ASH 引擎时才需要：Python 3.11（x64）。本仓库包含 `ash-toolset-zh/src/requirements.txt` 列出的 Python 依赖。
 
 ### 构建 WinUI 前端
@@ -154,6 +175,17 @@ powershell -ExecutionPolicy Bypass -File .\packaging\build.ps1
 
 产物位于 `ash-toolset-zh\dist\ash_toolset_zh\`。发行用的运行目录需包含 `ash_toolset_zh.exe` 及其 `_internal`。
 
+### 构建一键安装器
+
+`installer\build-installer.ps1` 会执行自包含发布（含 .NET 10 / Windows App SDK 1.8 运行库）、拷贝 ASH 引擎与许可证、收集运行时许可证文本，并调用 [Inno Setup 7](https://jrsoftware.org/isinfo.php) 的 `ISCC.exe` 生成单文件 Setup.exe。需要本机已安装 Inno Setup 7。
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\installer\build-installer.ps1
+```
+
+输出：`installer\output\EqualizerAPOStudio-Setup-0.2.0.exe`。  
+官方 EAPO 1.4.2 的安装程序与源码包（来自 SourceForge，SHA-256/MD5 记录在 `installer/vendor/equalizer-apo/README.md`）已随仓库保存，构建无需联网下载。
+
 ### 运行
 
 前端默认在自身目录下查找 `engine\ash_toolset_zh\ash_toolset_zh.exe`，找不到时回退到 `C:\Program Files\ASH Toolset ZH\ash_toolset_zh.exe`。
@@ -176,11 +208,12 @@ Copy-Item .\ash-toolset-zh\dist\ash_toolset_zh "$out\engine\ash_toolset_zh" -Rec
 - 构建：Release x64，0 warning / 0 error。
 - 交互实测（UIA + 真实鼠标事件）：点击曲线添加频段、拖动节点改频率/增益、切换滤波器类型、载入 10 段预设、写入并停用 EQ、备份 config、185 个控件搜索/筛选/修改同步、Tooltip 出现和消失。
 - Equalizer APO 配置往返测试后已恢复原始 `config.txt`；验证时留下的 `APO-Studio` 临时目录已清理。
+- 安装器：从最终 `Setup.exe` 做真实安装，验证文件/快捷方式/卸载项与启动；详情与哈希见 Release 说明。
 
 **未实现 / 限制**
 
 - 未实现 EAPO `GraphicEQ:` 曲线编辑；这些预设会被跳过。
-- 未实现 EAPO VST 参数编辑、Convolver 图形化配置、安装器/设备选择器、每设备配置。
+- 未在 APO Studio 内重新实现 EAPO VST 参数编辑、Convolver 图形化配置、安装器或设备选择器；首次一键安装会调用 EAPO 官方安装器与 Device Selector，每设备配置仍需在 EAPO 的 Configurator 中完成。
 - “插件与配置”页为只读展示。
 - 频率响应预览是 48 kHz RBJ 双二阶模型，在极高频或默认架式斜率上可能与实际 EAPO 存在细微差异。
 - 部分 ASH 流程仍会弹出 ASH 自己的进度条/对话框；“全部 ASH 设置”不会复制这些弹窗。
@@ -193,7 +226,7 @@ Copy-Item .\ash-toolset-zh\dist\ash_toolset_zh "$out\engine\ash_toolset_zh" -Rec
 **整个仓库以 GNU AGPL v3.0-only 发布**，详见 [`LICENSE`](LICENSE)。
 
 - **为什么不是 MIT？** 本仓库包含基于 **ASH Toolset 4.2.3（AGPL-3.0）** 修改的简体中文引擎。AGPL 要求衍生作品同样以 AGPL 提供源码；MIT 不能用于这些文件。为了让仓库完整可运行并避免混用许可证，整个组合仓库按 AGPL-3.0-only 发布。  
-- **Equalizer APO**：本项目只通过读写已安装的 Equalizer APO 的文本配置与其交互；**没有复制或修改 EAPO 的源代码，也没有在本仓库中打包 EAPO 的二进制文件**。EAPO 本身仍受 GPL-2.0 约束；若你在自己的发行包中附带 EAPO，请自行遵循 GPL-2.0。  
+- **Equalizer APO**：前端没有复制或修改 EAPO 源码，只读写其文本配置；**源码树**不含 EAPO 二进制。**一键安装包**包含未经修改的官方 Equalizer APO 1.4.2 安装程序及其官方源码压缩包、GPL-2.0 文本，安装时仅在系统缺少 EAPO 时调用官方安装器。再分发该 Setup.exe 需要遵守 GPL-2.0；文件位于 `installer/vendor/equalizer-apo/` 并复制到安装目录的 `licenses/equalizer-apo/`。  
 - **字体**：Noto Sans SC 以 SIL Open Font License 1.1 提供，许可证文本在 [`ash-toolset-zh/src/data/external/font/OFL-NotoSansSC.txt`](ash-toolset-zh/src/data/external/font/OFL-NotoSansSC.txt)。
 - **归属与修改声明**：[`NOTICE.md`](NOTICE.md)；完整的第三方依赖和许可证说明：[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)、[`LICENSING.md`](LICENSING.md)。
 

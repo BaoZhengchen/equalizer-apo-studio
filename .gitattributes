@@ -10,6 +10,8 @@
 *.npy binary
 *.npz binary
 *.wav binary
+*.exe binary
+*.zip binary
 
 # Windows scripts may keep CRLF on checkout
 *.ps1 text eol=crlf
